@@ -1,0 +1,56 @@
+@startuml 06_顺序图_监视老人状况
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam dpi 150
+skinparam sequence {
+  ArrowColor #2E6DA4
+  ArrowFontSize 13
+  LifeLineBorderColor #9DB8D2
+  ParticipantBorderColor #2E6DA4
+  ParticipantBackgroundColor #EAF3FB
+  ParticipantFontSize 12
+}
+actor "家属" as U
+boundary "监视老人状况界面" as UI
+control "监控控制器" as C
+control "看护监控服务" as SVC
+control "监测记录访问" as DAO
+participant "设备网关" as GW
+participant "看护机器人" as RB
+database "业务数据库" as DB
+
+U -> UI : 进入监视页面
+UI -> C : 订阅老人状态(老人编号)
+C -> SVC : 建立状态订阅
+SVC -> GW : 订阅设备数据流
+GW -> RB : 采集心率与位置
+RB --> GW : 监测数据帧
+GW --> SVC : 推送实时数据
+
+loop 每 5 秒刷新
+  SVC -> DAO : 写入监测记录
+  DAO -> DB : INSERT 监测记录
+  SVC -> SVC : 判定是否越界
+  alt 数据在正常范围
+    SVC --> C : 状态更新(正常)
+    C --> UI : 刷新状态卡片
+  else 数据越界
+    SVC -> SVC : 生成紧急警报
+    SVC -> DAO : 保存警报
+    DAO -> DB : INSERT 警报记录
+    SVC --> C : 状态更新(警报)
+    C --> UI : 弹出警报横幅并震动
+    UI --> U : 提示立即查看
+  end
+end
+
+U -> UI : 点击"一键通话"
+UI -> C : 发起视频通话请求
+C -> SVC : 创建通话会话
+SVC -> GW : 下发通话指令
+GW -> RB : 启动视频与语音
+RB --> GW : 推流
+GW --> SVC : 媒体流地址
+SVC --> C : 会话已建立
+C --> UI : 打开视频窗口
+@enduml

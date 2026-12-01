@@ -1,0 +1,51 @@
+@startuml 02_界面跳转顺序图
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam dpi 150
+skinparam sequence {
+  ArrowColor #2E6DA4
+  ArrowFontSize 14
+  LifeLineBorderColor #9DB8D2
+  ParticipantBorderColor #2E6DA4
+  ParticipantBackgroundColor #EAF3FB
+  ParticipantFontSize 13
+}
+actor "用户" as U
+participant "引导界面" as S0
+participant "登录界面" as S1
+participant "监视老人\n状况界面" as S2
+participant "控制机器人\n界面" as S3
+participant "与老人交互\n界面" as S4
+participant "系统设置\n界面" as S5
+participant "界面导航\n控制器" as NAV
+
+U -> S0 : 启动应用
+S0 -> NAV : 引导计时结束
+NAV -> S1 : 跳转登录界面
+U -> S1 : 输入账号与密码
+S1 -> NAV : 提交登录请求
+NAV -> S2 : 登录成功，进入监视界面
+S2 -> S2 : 定时刷新老人状态
+
+alt 底部导航切换
+  U -> S2 : 点击"控制"
+  S2 -> NAV : 请求切换页面
+  NAV -> S3 : 跳转控制机器人界面
+  U -> S3 : 点击返回
+  S3 -> NAV : 请求返回上级
+  NAV -> S2 : 回到监视界面
+else 通话与设置入口
+  U -> S2 : 点击"通话"
+  S2 -> NAV : 请求通话页面
+  NAV -> S4 : 跳转与老人交互界面
+  U -> S4 : 结束通话并返回
+  S4 -> NAV : 请求返回
+  NAV -> S2 : 回到监视界面
+  U -> S2 : 点击"设置"
+  S2 -> NAV : 请求设置页面
+  NAV -> S5 : 跳转系统设置界面
+end
+
+S5 -> NAV : 保存设置
+NAV --> S2 : 返回监视界面并提示已保存
+@enduml

@@ -1,0 +1,52 @@
+@startuml 05_顺序图_系统设置
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam dpi 150
+skinparam sequence {
+  ArrowColor #2E6DA4
+  ArrowFontSize 13
+  LifeLineBorderColor #9DB8D2
+  ParticipantBorderColor #2E6DA4
+  ParticipantBackgroundColor #EAF3FB
+  ParticipantFontSize 12
+}
+actor "用户" as U
+boundary "系统设置界面" as UI
+control "设置控制器" as C
+control "配置服务" as SVC
+control "配置数据访问" as DAO
+database "业务数据库" as DB
+database "本地配置" as LOCAL
+
+U -> UI : 打开设置页面
+UI -> C : 请求当前配置
+C -> SVC : 读取配置(用户编号)
+SVC -> DAO : 查询设置项
+DAO -> DB : SELECT 用户配置
+DB --> DAO : 键值列表
+DAO --> SVC : 设置项集合
+SVC --> C : 配置对象
+C --> UI : 回填控件
+UI --> U : 显示当前设置
+
+U -> UI : 修改提醒时间与告警阈值
+UI -> UI : 取值范围校验
+UI -> C : 保存设置(变更项)
+C -> SVC : 提交变更
+SVC -> SVC : 合并默认值并校验依赖
+
+alt 校验不通过
+  SVC --> C : 返回错误字段
+  C --> UI : 标红出错项
+  UI --> U : 提示重新填写
+else 校验通过
+  SVC -> DAO : 写入设置项
+  DAO -> DB : UPDATE 用户配置
+  DB --> DAO : 影响行数
+  DAO --> SVC : 成功
+  SVC -> LOCAL : 同步本地缓存
+  SVC --> C : 保存成功
+  C --> UI : 返回并提示已保存
+  UI --> U : 回到监视界面
+end
+@enduml
