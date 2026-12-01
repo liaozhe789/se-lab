@@ -1,0 +1,99 @@
+@startuml 03_界面类图
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam dpi 200
+skinparam class {
+  BackgroundColor #EAF3FB
+  BorderColor #2E6DA4
+  ArrowColor #2E6DA4
+  FontSize 15
+  AttributeFontSize 12
+  AttributeFontColor #333333
+}
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 55
+hide circle
+
+class 引导界面 <<boundary>> {
+  - 显示时长 : Integer
+  + 展示()
+  + 跳过()
+}
+
+class 登录界面 <<boundary>> {
+  - 账号框 : 文本框
+  - 密码框 : 密码框
+  + 校验输入() : Boolean
+  + 提交()
+}
+
+class 监视老人状况界面 <<boundary>> {
+  - 视频区 : 播放器
+  - 状态卡片 : 列表
+  + 刷新状态()
+  + 一键通话()
+}
+
+class 控制机器人界面 <<boundary>> {
+  - 方向摇杆 : 控件
+  - 速度滑块 : 滑块
+  + 前进()
+  + 转向()
+}
+
+class 与老人交互界面 <<boundary>> {
+  - 视频窗口 : 播放器
+  - 语音按钮 : 按钮
+  + 发起通话()
+  + 挂断()
+}
+
+class 系统设置界面 <<boundary>> {
+  - 设置项列表 : 列表
+  - 保存按钮 : 按钮
+  + 加载配置()
+  + 保存配置()
+}
+
+class 界面导航控制器 <<control>> {
+  - 页面栈 : 栈
+  - 当前页面 : 界面
+  + 跳转(目标 : 界面)
+  + 返回() : 界面
+}
+
+class 用户 <<entity>> {
+  - 账号 : String
+  - 角色 : 枚举
+  + 权限列表() : List
+}
+
+class 机器人 <<entity>> {
+  - 编号 : String
+  - 电量 : Integer
+  - 运行状态 : 枚举
+}
+
+class 设置项 <<entity>> {
+  - 键 : String
+  - 值 : String
+}
+
+引导界面 --> 登录界面 : 计时结束
+登录界面 --> 监视老人状况界面 : 登录成功
+监视老人状况界面 --> 控制机器人界面 : 点击控制
+监视老人状况界面 --> 与老人交互界面 : 点击通话
+监视老人状况界面 --> 系统设置界面 : 点击设置
+
+监视老人状况界面 ..> 界面导航控制器 : 跳转与返回
+note bottom of 界面导航控制器
+  三个子界面均经页面栈返回
+  监视老人状况界面
+end note
+界面导航控制器 "1" o-- "1" 用户 : 当前登录
+监视老人状况界面 "1" --> "1" 机器人 : 显示状态
+控制机器人界面 "1" --> "1" 机器人 : 下发指令
+系统设置界面 "1" --> "0..*" 设置项 : 编辑
+@enduml

@@ -1,0 +1,43 @@
+@startuml 04_顺序图_用户登录
+skinparam defaultFontName "Microsoft YaHei"
+skinparam shadowing false
+skinparam dpi 150
+skinparam sequence {
+  ArrowColor #2E6DA4
+  ArrowFontSize 13
+  LifeLineBorderColor #9DB8D2
+  ParticipantBorderColor #2E6DA4
+  ParticipantBackgroundColor #EAF3FB
+  ParticipantFontSize 12
+}
+actor "用户" as U
+boundary "登录界面" as UI
+control "登录控制器" as C
+control "登录鉴权服务" as SVC
+control "用户数据访问" as DAO
+database "业务数据库" as DB
+database "会话缓存" as CACHE
+
+U -> UI : 输入账号与密码
+UI -> UI : 非空与格式校验
+UI -> C : 提交登录(账号, 密码)
+C -> SVC : 认证请求
+SVC -> DAO : 按账号查询用户
+DAO -> DB : SELECT 用户记录
+DB --> DAO : 账号、密码哈希、角色
+DAO --> SVC : 用户对象
+SVC -> SVC : 比对密码哈希
+
+alt 账号不存在或密码错误
+  SVC --> C : 认证失败(错误码)
+  C --> UI : 显示错误提示
+  UI --> U : 停留在登录界面
+  note right of SVC : 同一账号连续失败 5 次\n锁定 10 分钟
+else 认证通过
+  SVC -> SVC : 签发访问令牌
+  SVC -> CACHE : 写入令牌与角色
+  SVC --> C : 令牌、角色、有效期
+  C -> UI : 跳转监视界面
+  UI --> U : 显示角色对应的首页
+end
+@enduml
